@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Öffentliches Profil: Name, Freunde-ID, Fortschritt. Alle Angemeldeten dürfen lesen, nur du schreibst deins.
+    match /profiles/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Dein kompletter Spielstand: nur du.
+    match /saves/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Deine Freundesliste: nur du.
+    match /users/{uid}/friends/{fid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Duelle: nur die zwei Beteiligten.
+    match /duels/{id} {
+      function keys() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      allow create: if request.auth != null
+                    && request.resource.data.p.size() == 2
+                    && request.auth.uid == request.resource.data.p[0]
+                    && request.resource.data.st == 'pending';
+      allow read: if request.auth != null && request.auth.uid in resource.data.p;
+      allow update: if request.auth != null && request.auth.uid in resource.data.p && (
+          // Einladung annehmen oder ablehnen: nur der Eingeladene
+          (resource.data.st == 'pending' && request.auth.uid == resource.data.p[1]
+            && keys().hasOnly(['st', 'ready'])
+            && request.resource.data.st in ['accepted', 'declined'])
+          // beitreten und Duell starten
+       || (resource.data.st == 'accepted' && keys().hasOnly(['ready', 'st', 'rs'])
+            && request.resource.data.st in ['accepted', 'active'])
+          // laufendes Duell: Punkte, Runde, Ende
+       || (resource.data.st == 'active' && keys().hasOnly(['cur', 'pts', 'rs', 'hist', 'st'])
+            && request.resource.data.st in ['active', 'done'])
+      );
+      allow delete: if false;
+    }
+  }
+}
