@@ -1,10 +1,8 @@
-// Trage hier die Daten aus deinem Firebase-Projekt ein (Anleitung, Schritt 4).
-// Ersetze alles in Anführungszeichen. Die Anführungszeichen bleiben stehen.
 window.FIREBASE_CONFIG = {
-  apiKey: "DEIN_API_KEY",
-  authDomain: "DEIN-PROJEKT.firebaseapp.com",
-  projectId: "DEIN-PROJEKT",
-  storageBucket: "DEIN-PROJEKT.appspot.com",
-  messagingSenderId: "DEINE_SENDER_ID",
-  appId: "DEINE_APP_ID"
+  apiKey: "AIzaSyDcos8Qu6KKERNmdu1eG-F1h1hHqP09HvE",
+  authDomain: "latein-c0475.firebaseapp.com",
+  projectId: "latein-c0475",
+  storageBucket: "latein-c0475.firebasestorage.app",
+  messagingSenderId: "426392304446",
+  appId: "1:426392304446:web:db2585fa63a62aa3090a6f"
 };
